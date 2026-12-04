@@ -643,6 +643,11 @@
       const f = $("#faucetBtn");
       if (f) f.style.display = "none";
     }
+    if (state.swap) {
+      // 已开池（测试网）：恢复真实交易口径
+      if ($("#buyHint")) setText("#buyHint", "买入税 3%（50% LP 分红、50% 节点分红），按池价实时成交。");
+      if ($("#sellHint")) setText("#sellHint", "卖出税 5% 从余额额外扣除（60% 销毁 / 40% 营销），熔断时升至 20%。");
+    }
   }
 
   async function boot() {
