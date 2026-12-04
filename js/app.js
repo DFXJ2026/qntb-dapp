@@ -170,7 +170,9 @@
   }
 
   function renderProducts() {
-    const list = state.products.filter((p) => (state.tab === "group" ? p.group : !p.group));
+    const list = state.products
+      .filter((p) => p && !p.hidden)
+      .filter((p) => (state.tab === "group" ? p.group : !p.group));
     const grid = $("#productGrid");
     if (!list.length) {
       grid.innerHTML = `<div class="panel"><p class="hint">该分类暂无商品</p></div>`;
@@ -282,10 +284,11 @@
     } catch (e) {}
 
     try {
-      state.products = [];
       const n = Number(await rc.MallMining.productCount());
+      // 按链上 ID 占位，保证下标 == 商品 ID（购买/拼团直接传下标）
+      const arr = new Array(n).fill(null);
       for (let i = 0; i < n; i++) {
-        const p = await rc.MallMining.products(i);
+        const p = await rc.MallMining.productCore(i);
         let joined = 0;
         if (p.groupBuy) {
           try {
@@ -296,15 +299,19 @@
             }
           } catch (e) {}
         }
-        state.products.push({
+        arr[i] = {
+          id: i,
           name: p.name,
           price: Number(p.price) / 1e18,
           stock: Number(p.stock),
+          sold: Number(p.sold),
           group: p.groupBuy,
           glyph: p.name.slice(0, 1),
+          hidden: !(p.exists && p.active && p.approved),
           joined,
-        });
+        };
       }
+      state.products = arr;
     } catch (e) {}
 
     renderDashboard();
