@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QNTB · 数字通证生态 DApp</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="aurora"></div>
+<div class="grain"></div>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">Q</div>
+    <div class="brand-text">
+      <strong>QNTB</strong>
+      <span>DIGITAL ASSET</span>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a class="nav-item active" data-view="dashboard"><i>01</i>资产总览</a>
+    <a class="nav-item" data-view="buy"><i>02</i>买入 / 卖出</a>
+    <a class="nav-item" data-view="node"><i>03</i>节点认购</a>
+    <a class="nav-item" data-view="mall"><i>04</i>商城挖矿</a>
+    <a class="nav-item" data-view="card"><i>05</i>VISA 卡</a>
+    <a class="nav-item" data-view="team"><i>06</i>推广团队</a>
+    <a class="nav-item" data-view="doc"><i>07</i>经济白皮书</a>
+  </nav>
+
+  <a href="admin.html" style="margin:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;border-radius:10px;border:1px dashed var(--line-2);color:var(--gold-lt);font-size:12.5px;background:rgba(214,178,94,.07)">
+    运营后台 <span style="font-size:10px;letter-spacing:.14em;color:var(--dim)">OPS →</span>
+  </a>
+
+  <div class="side-card">
+    <div class="side-card-title">全网销毁进度</div>
+    <div class="mini-progress"><span id="sideBurnBar"></span></div>
+    <div class="side-card-row">
+      <span id="sideBurned">--</span>
+      <em>目标 30 亿</em>
+    </div>
+  </div>
+
+  <div class="side-foot">
+    <span class="dot"></span><span id="sideNet">BSC TESTNET</span>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="page-kicker">QNTB ECOSYSTEM</div>
+      <h2 id="pageTitle">资产总览</h2>
+    </div>
+    <div class="topbar-right">
+      <span class="chip net-chip"><span class="dot"></span><span id="topNet">BSC 测试网</span></span>
+      <button class="btn btn-gold" id="connectBtn">连接钱包</button>
+    </div>
+  </header>
+
+  <!-- ================= 总览 ================= -->
+  <section class="view active" id="view-dashboard">
+    <div class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">DIGITAL TOKEN · CONSUMPTION MINING</div>
+        <h1>消费即挖矿<br /><span class="gold-text">链上即结算</span></h1>
+        <p>总发行 100 亿枚 QNTB，1% 注入底池，99% 由真实消费产出。买税 3%、卖税 5%，
+          24 小时跌幅超 10% 触发熔断，国库 4 小时轮巡护盘，通缩至 30 亿枚自动封顶。</p>
+        <div class="hero-actions">
+          <button class="btn btn-gold" data-jump="buy">立即买入 QNTB</button>
+          <button class="btn btn-ghost" data-jump="doc">查看经济模型</button>
+        </div>
+        <div class="hero-tags">
+          <span>BEP-20</span><span>12 层见点</span><span>5 级节点</span><span>VISA 刷卡挖矿</span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="coin-orbit">
+          <div class="orbit-ring"></div>
+          <div class="coin">
+            <span class="coin-top">QNTB</span>
+            <span class="coin-mid">Q</span>
+            <span class="coin-bottom">BEP-20 · 100亿</span>
+          </div>
+        </div>
+        <div class="price-float">
+          <span class="label">实时价格</span>
+          <strong id="heroPrice">$0.00001000</strong>
+          <em id="heroChange" class="up">+0.00%</em>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat">
+        <span>代币价格</span>
+        <strong id="statPrice">$0.00001000</strong>
+        <em id="statChange">24h +0.00%</em>
+      </div>
+      <div class="stat">
+        <span>流通总量</span>
+        <strong id="statSupply">10,000,000,000</strong>
+        <em>固定上限 · 永不增发</em>
+      </div>
+      <div class="stat">
+        <span>累计销毁</span>
+        <strong id="statBurned">0</strong>
+        <em id="statBurnPct">通缩进度 0%</em>
+      </div>
+      <div class="stat">
+        <span>国库 USDT</span>
+        <strong id="statTreasury">0.00</strong>
+        <em>护盘资金池</em>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>代币分配</h3>
+          <span>TOTAL SUPPLY 10,000,000,000</span>
+        </div>
+        <div class="alloc">
+          <div class="donut"><div class="donut-inner"><b>1%</b><span>底池</span></div></div>
+          <div class="alloc-list">
+            <div class="alloc-row"><i class="lg gold"></i><div><b>1% · 1 亿枚</b><span>永久底池，发行价 0.00001U</span></div></div>
+            <div class="alloc-row"><i class="lg dim"></i><div><b>99% · 99 亿枚</b><span>购物消费挖矿产出，合约托管释放</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>交易税与熔断</h3>
+          <span>TAX ENGINE</span>
+        </div>
+        <div class="tax-grid">
+          <div class="tax-cell">
+            <b>买入 3%</b>
+            <span>50% LP 分红 · 50% 节点分红</span>
+          </div>
+          <div class="tax-cell">
+            <b>卖出 5%</b>
+            <span>40% 营销钱包 · 60% 销毁</span>
+          </div>
+          <div class="tax-cell danger">
+            <b>熔断 20%</b>
+            <span>24h 跌幅 &gt; 10% 自动提升卖税</span>
+          </div>
+          <div class="tax-cell">
+            <b>封顶规则</b>
+            <span>销毁至 30 亿枚后，卖税 100% 归营销</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h3>五级节点销售</h3><span>NODE SALE</span></div>
+        <div class="node-mini" id="nodeMiniList"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>生态资金流向</h3><span>FUND FLOW</span></div>
+        <ul class="flow">
+          <li><span>商城订单 15%</span><em>20% 买币销毁 · 60% 国库 · 10% 营销 · 10% 节点分红</em></li>
+          <li><span>VISA 充值 0.6%</span><em>同上比例分配，护盘与分红同步注入</em></li>
+          <li><span>购物挖矿 5%</span><em>按实时币价折算 QNTB，付款即到账</em></li>
+          <li><span>刷卡挖矿 5 倍</span><em>消费 USD × 7 × 5 = 获得 QNTB 数量</em></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 买卖 ================= -->
+  <section class="view" id="view-buy">
+    <div class="notice-bar" id="swapNotice" style="display:none">
+      <b>本版为实体电商版</b>
+      <span>QNTB 未在去中心化交易所挂池，买卖通道暂不开放。节点认购、商城下单、VISA 卡充值均使用真实 BSC-USDT 结算，照常可用。</span>
+    </div>
+    <div class="split">
+      <div class="panel trade-panel">
+        <div class="panel-head"><h3>买入 QNTB</h3><span>BUY</span></div>
+        <label class="field">
+          <span>支付 USDT</span>
+          <div class="input-row">
+            <input id="buyInput" type="number" placeholder="0.00" value="100" />
+            <em>USDT</em>
+          </div>
+        </label>
+        <div class="quote">
+          <div><span>预计获得</span><b id="buyQuote">0 QNTB</b></div>
+          <div><span>买入税 3%</span><b id="buyTax">0 QNTB</b></div>
+          <div><span>实时价格</span><b id="buyPrice">$0.00001</b></div>
+        </div>
+        <button class="btn btn-gold btn-block" id="buyBtn">买入</button>
+        <p class="hint" id="buyHint">本版未挂 DEX 交易对，买入通道关闭；价格由预言机固定为 $0.00001。</p>
+      </div>
+
+      <div class="panel trade-panel">
+        <div class="panel-head"><h3>卖出 QNTB</h3><span>SELL</span></div>
+        <label class="field">
+          <span>卖出数量</span>
+          <div class="input-row">
+            <input id="sellInput" type="number" placeholder="0" value="0" />
+            <em>QNTB</em>
+          </div>
+        </label>
+        <div class="quote">
+          <div><span>预计获得</span><b id="sellQuote">0 USDT</b></div>
+          <div><span>卖出税 <i id="sellTaxRate">5%</i></span><b id="sellTax">0 QNTB</b></div>
+          <div><span>其中销毁 60%</span><b id="sellBurn">0 QNTB</b></div>
+        </div>
+        <button class="btn btn-outline btn-block" id="sellBtn">卖出</button>
+        <p class="hint" id="sellHint">本版未挂 DEX 交易对，卖出通道关闭；已开池版本熔断触发时卖税升至 20%。</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>我的资产</h3><button class="btn btn-ghost" id="faucetBtn" style="padding:7px 14px;font-size:11.5px">领取 10,000 测试 U</button></div>
+      <div class="wallet-grid">
+        <div><span>QNTB 余额</span><b id="walletQntb">--</b></div>
+        <div><span>USDT 余额</span><b id="walletUsdt">--</b></div>
+        <div><span>节点等级</span><b id="walletNode">未开通</b></div>
+        <div><span>持卡状态</span><b id="walletCard">未激活</b></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-head"><h3>交易规则与风控</h3><span>RISK ENGINE</span></div>
+      <div class="tax-grid">
+        <div class="tax-cell"><b>买入 3%</b><span>50% LP 分红 · 50% 节点分红</span></div>
+        <div class="tax-cell"><b>卖出 5%</b><span>40% 营销钱包 · 60% 销毁</span></div>
+        <div class="tax-cell danger"><b>熔断 20%</b><span>24h 跌幅超 10% 自动生效</span></div>
+        <div class="tax-cell"><b>销毁封顶</b><span>总量触达 30 亿枚即停止销毁</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 节点 ================= -->
+  <section class="view" id="view-node">
+    <div class="section-head">
+      <h3>节点认购</h3>
+      <p>推广奖励 55%（直推 30% + 团队极差 5%/10%/15%/20%/25%），45% 进入营销钱包。节点每日参与买税、购物、卡充值三池分红。</p>
+    </div>
+    <div class="node-grid" id="nodeGrid"></div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h3>分红权重</h3><span>DAILY DIVIDEND</span></div>
+        <div class="weight-list">
+          <div><span>普通节点 · 50,000 席</span><i style="--w:15%"></i><em>15%</em></div>
+          <div><span>进阶节点 · 20,000 席</span><i style="--w:15%"></i><em>15%</em></div>
+          <div><span>高级节点 · 5,000 席</span><i style="--w:20%"></i><em>20%</em></div>
+          <div><span>全球节点 · 2,000 席</span><i style="--w:20%"></i><em>20%</em></div>
+          <div><span>超级节点 · 500 席</span><i style="--w:30%"></i><em>30%</em></div>
+        </div>
+        <p class="hint">买税池 1.5% · 购物池 1.5% · 卡充值池 0.06%，每日统一分配一次。</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>我的节点收益</h3><span>MY NODE</span></div>
+        <div class="quote big">
+          <div><span>待领 USDT 分红</span><b id="nodePendingUsdt">0.00</b></div>
+          <div><span>待领 QNTB 分红</span><b id="nodePendingToken">0</b></div>
+          <div><span>累计已领</span><b id="nodeClaimed">0.00 USDT</b></div>
+        </div>
+        <button class="btn btn-gold btn-block" id="claimNodeBtn">领取分红</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 商城 ================= -->
+  <section class="view" id="view-mall">
+    <div class="section-head row">
+      <div>
+        <h3>商城消费挖矿</h3>
+        <p>订单金额 5% 按实时币价折算 QNTB，付款完成即时到账。分销：15% 合约 · 30% 直推 · 25% 团队 · 12% 见点 · 13% 平台。</p>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="normal">普通购物</button>
+        <button class="tab" data-tab="group">20 人拼团</button>
+      </div>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+
+    <div class="grid-2" style="margin-top:22px">
+      <div class="panel">
+        <div class="panel-head"><h3>订单金额分配</h3><span>ORDER SPLIT</span></div>
+        <div class="weight-list">
+          <div><span>合约资金（买币销毁 / 国库 / 营销 / 节点分红）</span><i style="--w:15%"></i><em>15%</em></div>
+          <div><span>直推奖励</span><i style="--w:30%"></i><em>30%</em></div>
+          <div><span>团队奖励（5 代 × 5%）</span><i style="--w:25%"></i><em>25%</em></div>
+          <div><span>见点奖励（12 层 × 1%）</span><i style="--w:12%"></i><em>12%</em></div>
+          <div><span>平台运营</span><i style="--w:13%"></i><em>13%</em></div>
+        </div>
+        <p class="hint">15% 合约部分再按 20% 买币销毁 · 60% 国库 · 10% 营销 · 10% 节点分红 二次分配。</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>拼团规则</h3><span>GROUP RULE</span></div>
+        <ul class="flow">
+          <li><span>20 单成团</span><em>同一商品满 20 单自动开奖，随机命中 1 单</em></li>
+          <li><span>中单收益</span><em>获得产品 + 订单金额 5% 等值 QNTB</em></li>
+          <li><span>未中单</span><em>本金全额退回 + 1% USDT 参与奖</em></li>
+          <li><span>额度分配</span><em>15% 合约 · 25% 团队 · 12% 见点 · 19% 参与奖</em></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VISA ================= -->
+  <section class="view" id="view-card">
+    <div class="split card-split">
+      <div class="visa-wrap">
+        <div class="visa-card">
+          <div class="visa-sheen"></div>
+          <div class="visa-top"><span>QNTB × VISA</span><span class="visa-brand">VISA</span></div>
+          <div class="visa-chip"></div>
+          <div class="visa-number">4021 &nbsp; 8890 &nbsp; 6688 &nbsp; 0001</div>
+          <div class="visa-bottom">
+            <div><span>CARD HOLDER</span><b id="visaHolder">CONNECT WALLET</b></div>
+            <div><span>VALID</span><b>12/29</b></div>
+            <div class="visa-logo">QNTB</div>
+          </div>
+        </div>
+        <div class="visa-shadow"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>申购 / 充值</h3><span>VISA DEPOSIT</span></div>
+        <label class="field">
+          <span>存入金额</span>
+          <div class="input-row">
+            <input id="cardInput" type="number" placeholder="0.00" value="500" />
+            <em>USD</em>
+          </div>
+        </label>
+        <div class="quote">
+          <div><span>手续费 3.5%</span><b id="cardFee">17.50</b></div>
+          <div><span>其中 0.6% 进合约池</span><b id="cardContract">3.00</b></div>
+          <div><span>12 层见点 0.1%/层</span><b id="cardPoint">6.00</b></div>
+          <div><span>预计到账余额</span><b id="cardNet">479.50</b></div>
+        </div>
+        <button class="btn btn-gold btn-block" id="cardBtn">申购实体卡 / 充值</button>
+        <p class="hint">仅实名持卡会员参与见点结算；单独购买虚拟卡不参与任何分配。</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h3>刷卡挖矿</h3><span>SWIPE MINING</span></div>
+        <div class="swipe-calc">
+          <div class="swipe-row"><span>消费 USD</span><input id="swipeInput" type="number" value="100" /></div>
+          <div class="swipe-row"><span>汇率</span><b>× 7.0</b></div>
+          <div class="swipe-row"><span>算力倍数</span><b>× 5</b></div>
+          <div class="swipe-total"><span>预计产出</span><b id="swipeOut">3,500 QNTB</b></div>
+        </div>
+        <p class="hint">刷卡奖励由卡组织预言机回写链上后即时发放。</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>我的卡片</h3><span>MY CARD</span></div>
+        <div class="quote big">
+          <div><span>卡片状态</span><b id="cardStatus">未激活</b></div>
+          <div><span>卡内余额</span><b id="cardBalance">0.00 USD</b></div>
+          <div><span>累计存入</span><b id="cardDeposited">0.00 USD</b></div>
+          <div><span>累计消费</span><b id="cardSwiped">0.00 USD</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 团队 ================= -->
+  <section class="view" id="view-team">
+    <div class="split team-split">
+      <div class="panel">
+        <div class="panel-head"><h3>我的推广</h3><span>AFFILIATE</span></div>
+        <div class="ref-box">
+          <input id="refLink" readonly value="连接钱包后生成专属链接" />
+          <button class="btn btn-ghost" id="copyRef">复制</button>
+        </div>
+        <div class="level-ladder">
+          <div class="lvl" data-lvl="1"><b>V1</b><span>高级节点 + 2 进阶 + 5 普通 + 60 持卡</span></div>
+          <div class="lvl" data-lvl="2"><b>V2</b><span>2 个部门各出 1 名 V1</span></div>
+          <div class="lvl" data-lvl="3"><b>V3</b><span>3 个部门各出 1 名 V1</span></div>
+          <div class="lvl" data-lvl="4"><b>V4</b><span>4 个部门各出 1 名 V1</span></div>
+          <div class="lvl" data-lvl="5"><b>V5</b><span>5 个部门各出 1 名 V1</span></div>
+        </div>
+
+        <ul class="flow" style="margin-top:18px">
+          <li><span>节点推广 55%</span><em>直推 30% + 团队极差 5% / 10% / 15% / 20% / 25%</em></li>
+          <li><span>商城直推 30%</span><em>订单金额实时结算至推荐人</em></li>
+          <li><span>团队奖励 25%</span><em>5 代 × 5%，仅合伙人等级 ≥ V1 可拿</em></li>
+          <li><span>见点 12 层</span><em>购物 12 层 × 1% · 卡充值 12 层 × 0.1%</em></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>团队数据</h3><span>TEAM STATS</span></div>
+        <div class="wallet-grid tight">
+          <div><span>当前等级</span><b id="teamLevel">V0</b></div>
+          <div><span>直推人数</span><b id="teamDirect">0</b></div>
+          <div><span>团队节点</span><b id="teamNodes">0</b></div>
+          <div><span>持卡会员</span><b id="teamCards">0</b></div>
+        </div>
+        <div class="layer-table" id="layerTable"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>12 层见点奖励</h3><span>0.1% × 12 LAYERS</span></div>
+      <div class="layer-bars" id="layerBars"></div>
+    </div>
+  </section>
+
+  <!-- ================= 白皮书 ================= -->
+  <section class="view" id="view-doc">
+    <div class="doc-wrap">
+      <div class="doc-hero">
+        <span>WHITEPAPER · V1.0</span>
+        <h3>QNTB 数字通证生态</h3>
+        <p>消费即挖矿 · 节点共建 · 通缩护盘</p>
+      </div>
+
+      <div class="doc-section">
+        <h4><i>01</i>发行与分配</h4>
+        <table class="doc-table">
+          <tr><th>项目</th><th>参数</th><th>说明</th></tr>
+          <tr><td>总发行量</td><td>100 亿枚</td><td>固定上限，永不增发</td></tr>
+          <tr><td>底池</td><td>1%（1 亿枚）</td><td>发行价 0.00001U，永久锁仓</td></tr>
+          <tr><td>消费挖矿</td><td>99%（99 亿枚）</td><td>由合约托管，按订单释放</td></tr>
+          <tr><td>销毁下限</td><td>30 亿枚</td><td>销毁至该额度自动封顶</td></tr>
+        </table>
+      </div>
+
+      <div class="doc-section">
+        <h4><i>02</i>交易税与熔断</h4>
+        <table class="doc-table">
+          <tr><th>场景</th><th>税率</th><th>分配</th></tr>
+          <tr><td>买入</td><td>3%</td><td>50% LP 分红 · 50% 节点分红</td></tr>
+          <tr><td>卖出</td><td>5%</td><td>40% 营销钱包 · 60% 销毁</td></tr>
+          <tr><td>熔断（24h 跌幅 &gt; 10%）</td><td>20%</td><td>40% 营销 · 60% 销毁</td></tr>
+          <tr><td>封顶后卖出</td><td>5%</td><td>100% 归营销钱包</td></tr>
+        </table>
+      </div>
+
+      <div class="doc-section">
+        <h4><i>03</i>购物消费挖矿</h4>
+        <p>普通购物：订单金额（USDT）的 5%，按付款时实时币价折算为 QNTB 即时发放。例：消费 100U，5% = 5U，币价 0.00001U，到账 500,000 枚。</p>
+        <p>金额分配：15% 合约分配 · 30% 直推 · 25% 团队（5 代 ×5%）· 12% 见点（12 层 ×1%）· 13% 平台。</p>
+        <p>拼团购物：同一商品每满 20 单成团，随机 1 单中单（得产品 + 5% 等值币），其余 19 单本金全额退回并获 1% USDT 参与奖。分配：15% 合约 · 25% 团队 · 12% 见点 · 19% 参与奖。</p>
+      </div>
+
+      <div class="doc-section">
+        <h4><i>04</i>VISA 卡生态</h4>
+        <p>存入 USD 收取 3.5% 手续费，其中存入额 0.6% 进入合约资金池（20% 买币销毁 / 60% 国库 / 10% 营销 / 10% 节点分红）；12 层见点 0.1%/层，仅持卡会员结算。</p>
+        <p>刷卡挖矿：消费金额（USD）× 汇率 7 × 5 倍 = 获得 QNTB 数量。例：消费 100 USD → 100 × 7 × 5 = 3,500 枚。</p>
+      </div>
+
+      <div class="doc-section">
+        <h4><i>05</i>节点与合伙人</h4>
+        <table class="doc-table">
+          <tr><th>等级</th><th>席位</th><th>门槛（USDT）</th><th>分红权重</th></tr>
+          <tr><td>普通节点</td><td>50,000</td><td>100</td><td>15%</td></tr>
+          <tr><td>进阶节点</td><td>20,000</td><td>300</td><td>15%</td></tr>
+          <tr><td>高级节点</td><td>5,000</td><td>500</td><td>20%</td></tr>
+          <tr><td>全球节点</td><td>2,000</td><td>1,000</td><td>20%</td></tr>
+          <tr><td>超级节点</td><td>500</td><td>3,000</td><td>30%</td></tr>
+        </table>
+        <p>节点推广奖励 55%：直推 30%，团队极差 V1 5% / V2 10% / V3 15% / V4 20% / V5 25%，其余 45% 进入营销钱包。</p>
+        <p>合伙人：V1 需自身高级及以上节点、团队 2 个进阶 + 5 个普通节点 + 60 名持卡会员；V2–V5 分别需 2–5 个部门各产出 1 名 V1。</p>
+      </div>
+
+      <div class="doc-section">
+        <h4><i>06</i>国库护盘</h4>
+        <p>国库池每 4 小时扫描一次：若 24 小时涨幅低于 1%，按实时价自动买入并销毁；单次动用国库 20%，抑制下跌、稳定上行。</p>
+      </div>
+
+      <div class="doc-note">
+        <b>风险提示</b>
+        <p>本项目所有参数、比例与分配规则均来自《QNTB + U 卡 + 商城生态》机制文档；数字资产价格波动剧烈，参与前请自行评估合规性与资金风险。测试网版本不涉及真实资产。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>QNTB ECOSYSTEM © 2026</span>
+    <span id="footAddr">合约未部署</span>
+  </footer>
+</main>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <h4 id="modalTitle">提示</h4>
+    <p id="modalBody"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">取消</button>
+      <button class="btn btn-gold" id="modalOk">确认</button>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/ethers.umd.min.js"></script>
+<script src="js/abi.js"></script>
+<script src="js/addresses.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
