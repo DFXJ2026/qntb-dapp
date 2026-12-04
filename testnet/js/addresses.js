@@ -15,7 +15,8 @@ window.QNTB_CONFIG = {
     "NodeSystem": "0xEc99E024B31991eda2BC043f7Ce8b92a6759c092",
     "MallMining": "0xb01ee5c6e7d1D26146B9fb53c5C3a2d19e84B035",
     "VisaCardVault": "0x95eb671f7538A9a96FbC6377D0b0a717b96581Af",
-    "MockPair": "0xF3b9c2e3b1AA0AEFb2C5b4298A8aD71e32b9AC14"
+    "MockPair": "0xcfC60D733730B26C2Dac834140965c1712cb1eB9"
   },
   "faucet": true
 };
+
