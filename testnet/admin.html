@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QNTB · 商城运营后台</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+<div class="aurora"></div>
+<div class="grain"></div>
+
+<div class="admin-body">
+  <aside class="admin-side">
+    <div class="admin-brand">
+      <div class="mark">Q</div>
+      <div>
+        <b>QNTB OPS</b>
+        <span>商城运营后台</span>
+      </div>
+    </div>
+
+    <nav class="admin-nav" id="adminNav">
+      <a class="active" data-view="goods"><i>01</i>商品</a>
+      <a data-view="orders"><i>02</i>订单</a>
+      <a data-view="members"><i>03</i>会员</a>
+      <a data-view="finance"><i>04</i>财务</a>
+      <a data-view="system"><i>05</i>系统</a>
+      <a data-view="stats"><i>06</i>统计</a>
+      <a data-view="supplier"><i>07</i>供应商管理</a>
+    </nav>
+
+    <div class="back">
+      <span id="adminNet">链上读取中…</span><br />
+      <a href="index.html">← 返回前台 DApp</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-top">
+      <div>
+        <div class="kick">QNTB MALL · BACK OFFICE</div>
+        <h1 id="admTitle">商品管理</h1>
+        <div class="sub" id="admSub">商品分类、发布商品、商品列表与分润设置，字段直读链上合约。</div>
+      </div>
+      <div class="right">
+        <span class="chip net-chip"><span class="dot"></span><em id="chainChip">未连接</em></span>
+        <button class="btn btn-gold" id="admConnect" style="padding:10px 18px;font-size:12px">连接钱包</button>
+      </div>
+    </div>
+
+    <div id="admBanner" class="adm-banner" style="display:none"></div>
+
+    <!-- ================= 01 商品 ================= -->
+    <section class="view active" id="v-goods">
+      <div class="subtabs" data-sub="goods">
+        <button class="subtab active" data-panel="cat">商品分类</button>
+        <button class="subtab" data-panel="publish">发布商品</button>
+        <button class="subtab" data-panel="list">商品列表</button>
+      </div>
+
+      <div class="panel" id="p-cat">
+        <div class="toolbar">
+          <button class="mini-btn solid" id="btnAddCat">添加一级分类</button>
+          <input class="adm-input md" id="catSearch" placeholder="搜索分类名称" />
+          <button class="mini-btn" data-cat-act="on">开启</button>
+          <button class="mini-btn" data-cat-act="off">关闭</button>
+          <button class="mini-btn danger" data-cat-act="del">批量删除</button>
+          <span class="spacer"></span>
+          <span class="statline" id="catStat"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="adm">
+            <thead>
+              <tr>
+                <th style="width:38px"><input type="checkbox" id="catAll" /></th>
+                <th>ID</th><th>一级分类</th><th>商品数</th><th>状态</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="catBody"></tbody>
+          </table>
+        </div>
+        <p class="note chain" id="catNote"></p>
+      </div>
+
+      <div class="panel hide" id="p-publish">
+        <div class="form-grid">
+          <div><label>排序</label><input id="npSort" type="number" value="10" /></div>
+          <div class="full" style="grid-column:span 2"><label>商品名称</label><input id="npName" placeholder="例如：QNTB 定制金卡礼盒" /></div>
+          <div><label>商品主图 URL</label><input id="npImage" placeholder="https://… 留空用占位图" /></div>
+          <div><label>其他图片（逗号分隔）</label><input id="npImages" placeholder="https://…,https://…" /></div>
+          <div><label>库存</label><input id="npStock" type="number" value="500" /></div>
+          <div><label>现价（USDT）</label><input id="npPrice" type="number" value="100" /></div>
+          <div><label>原价（USDT）</label><input id="npOriginal" type="number" value="168" /></div>
+          <div><label>成本（USDT）</label><input id="npCost" type="number" value="60" /></div>
+          <div><label>一级分类</label><select id="npCat"></select></div>
+          <div><label>是否上架</label><select id="npActive"><option value="1">上架</option><option value="0">先入仓库</option></select></div>
+          <div><label>是否拼团产品</label><select id="npGroup"><option value="0">否（普通分润）</option><option value="1">是（20 中 1）</option></select></div>
+        </div>
+
+        <div class="split-box">
+          <h5>分润设置</h5>
+          <div class="split-grid">
+            <div><label>合约分配 %</label><input id="npC" type="number" value="15" step="0.1" /></div>
+            <div><label>直推奖励 %</label><input id="npD" type="number" value="30" step="0.1" /></div>
+            <div><label>团队奖励 %</label><input id="npT" type="number" value="25" step="0.1" /></div>
+            <div><label>见点奖励 %</label><input id="npP" type="number" value="12" step="0.1" /></div>
+            <div><label>参与奖 %（拼团）</label><input id="npJ" type="number" value="0" step="0.1" /></div>
+          </div>
+          <div class="split-sum" id="npSum"></div>
+        </div>
+
+        <div class="toolbar" style="margin-top:16px">
+          <button class="mini-btn solid" id="btnPublish">发布商品</button>
+          <button class="mini-btn" id="btnResetPublish">重置表单</button>
+          <span class="spacer"></span>
+          <span class="note" style="margin:0">发布后商品默认在仓库，需在「商品列表」显式上架。</span>
+        </div>
+      </div>
+
+      <div class="panel hide" id="p-list">
+        <div class="toolbar">
+          <div class="subtabs" style="margin:0">
+            <button class="subtab active" data-pstate="active">上架中（<span id="cntActive">0</span>）</button>
+            <button class="subtab" data-pstate="warehouse">仓库中（<span id="cntWh">0</span>）</button>
+            <button class="subtab" data-pstate="all">全部商品（<span id="cntAll">0</span>）</button>
+          </div>
+        </div>
+        <div class="filterbar">
+          <label>一级分类<select class="adm-select" id="plCat"><option value="">全部</option></select></label>
+          <input class="adm-input md" id="plKw" placeholder="商品 ID 或关键字" />
+          <button class="mini-btn" id="plSearch">搜索</button>
+          <button class="mini-btn" id="plExport">导出</button>
+          <span class="spacer"></span>
+          <button class="mini-btn" id="plUp">批量上架</button>
+          <button class="mini-btn" id="plDown">批量下架</button>
+          <button class="mini-btn danger" id="plDel">批量删除</button>
+        </div>
+        <div class="table-wrap">
+          <table class="adm">
+            <thead>
+              <tr>
+                <th style="width:38px"><input type="checkbox" id="plAll" /></th>
+                <th>ID</th><th>排序</th><th>商品</th><th>成本价</th><th>价格</th><th>库存</th><th>销量</th><th>状态</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="plBody"></tbody>
+          </table>
+        </div>
+        <p class="note chain">商品、库存、成本价、销量全部落在 <code>MallMining.Product</code> 里；「编辑」会同时提交商品信息与分润比例两笔链上交易。</p>
+      </div>
+    </section>
+
+    <!-- ================= 02 订单 ================= -->
+    <section class="view" id="v-orders">
+      <div class="subtabs" data-sub="orders">
+        <button class="subtab active" data-otype="all">全部订单</button>
+        <button class="subtab" data-otype="self">平台自营</button>
+        <button class="subtab" data-otype="supplier">供应商</button>
+        <button class="subtab" data-otype="group">拼团活动</button>
+      </div>
+      <div class="filterbar">
+        <label>订单类型<select class="adm-select" id="ofType"><option value="">全部</option><option value="1">普通订单</option><option value="2">拼团订单</option></select></label>
+        <input class="adm-input sm" id="ofMember" placeholder="会员钱包" />
+        <input class="adm-input md" id="ofKw" placeholder="商品名称 / ID" />
+        <input class="adm-input sm" id="ofNo" placeholder="订单编号" />
+        <label>状态<select class="adm-select" id="ofStatus"><option value="">全部</option><option value="done">已完成</option></select></label>
+        <label>时间<input class="adm-input sm" id="ofFrom" type="date" /></label>
+        <label>—<input class="adm-input sm" id="ofTo" type="date" /></label>
+        <button class="mini-btn" id="ofSearch">搜索</button>
+        <button class="mini-btn" id="ofExport">导出</button>
+      </div>
+      <div class="statline" id="orderStat"></div>
+      <div class="table-wrap">
+        <table class="adm">
+          <thead>
+            <tr><th>订单编号</th><th>时间</th><th>会员</th><th>商品</th><th>类型</th><th>归属</th><th>金额</th><th>状态</th></tr>
+          </thead>
+          <tbody id="orderBody"></tbody>
+        </table>
+      </div>
+      <p class="note chain">订单来自链上 <code>MallMining.Order[]</code> 台账（每笔下单写一条），时间取自区块时间。链上订单即时结算，状态恒为已完成；退款/售后需在合约外处理。</p>
+    </section>
+
+    <!-- ================= 03 会员 ================= -->
+    <section class="view" id="v-members">
+      <div class="subtabs" data-sub="members">
+        <button class="subtab active" data-panel="members">全部会员</button>
+        <button class="subtab" data-panel="tiers">节点等级</button>
+      </div>
+
+      <div class="panel" id="p-members">
+        <div class="filterbar">
+          <input class="adm-input sm" id="mfId" placeholder="会员 ID" />
+          <input class="adm-input md" id="mfAddr" placeholder="钱包地址" />
+          <input class="adm-input sm" id="mfRef" placeholder="推荐人 ID" />
+          <label>节点级别
+            <select class="adm-select" id="mfTier">
+              <option value="">全部</option>
+              <option value="1">普通节点</option><option value="2">进阶节点</option>
+              <option value="3">高级节点</option><option value="4">全球节点</option><option value="5">超级节点</option>
+            </select>
+          </label>
+          <label>时间<input class="adm-input sm" id="mfFrom" type="date" /></label>
+          <button class="mini-btn" id="mfSearch">搜索</button>
+          <span class="spacer"></span>
+          <button class="mini-btn" id="mfAdd">添加会员</button>
+          <button class="mini-btn" id="mfExportX">导出 EXCEL</button>
+          <button class="mini-btn" id="mfExport">导出</button>
+        </div>
+        <div class="statline" id="memberStat"></div>
+        <div class="table-wrap">
+          <table class="adm">
+            <thead>
+              <tr><th>会员 ID</th><th>推荐人</th><th>钱包地址</th><th>注册时间</th><th>节点等级</th><th>合伙人</th><th>持卡</th><th>操作</th></tr>
+            </thead>
+            <tbody id="memberBody"></tbody>
+          </table>
+        </div>
+        <p class="note chain">会员台账来自 <code>ReferralTree.members</code>（12 层不紧缩关系树），注册时间取绑定时区块；「修改等级 / 推荐人」会同步回写团队统计。</p>
+      </div>
+
+      <div class="panel hide" id="p-tiers">
+        <div class="toolbar">
+          <button class="mini-btn solid" id="btnAddTier">+ 添加新等级（改价格 / 席位）</button>
+          <span class="spacer"></span>
+          <span class="note" style="margin:0">席位与价格由 <code>NodeSystem.setTier</code> 写入，前台认购价即时同步。</span>
+        </div>
+        <div class="table-wrap">
+          <table class="adm">
+            <thead>
+              <tr><th>等级</th><th>席位上限</th><th>已售</th><th>认购价</th><th>分红权重</th><th>操作</th></tr>
+            </thead>
+            <tbody id="tierBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 04 财务 ================= -->
+    <section class="view" id="v-finance">
+      <div class="subtabs" data-sub="finance">
+        <button class="subtab active" data-panel="usdt">USDT 明细</button>
+        <button class="subtab" data-panel="balances">会员 USDT</button>
+        <button class="subtab" data-panel="qntb">QNTB 管理</button>
+      </div>
+
+      <div class="panel" id="p-usdt">
+        <div class="filterbar">
+          <input class="adm-input sm" id="ffMember" placeholder="会员钱包" />
+          <input class="adm-input sm" id="ffOrder" placeholder="订单号" />
+          <label>业务类型
+            <select class="adm-select" id="ffBiz">
+              <option value="">全部</option>
+              <option value="order">商城订单</option>
+              <option value="node">节点认购</option>
+              <option value="card">卡片充值</option>
+              <option value="reward">推广奖励</option>
+            </select>
+          </label>
+          <label>收入 / 支出
+            <select class="adm-select" id="ffFlow"><option value="">全部</option><option value="in">收入</option><option value="out">支出</option></select>
+          </label>
+          <label>时间<input class="adm-input sm" id="ffFrom" type="date" /></label>
+          <label>—<input class="adm-input sm" id="ffTo" type="date" /></label>
+          <div class="quicktime" id="ffQuick">
+            <button data-q="today">今</button><button data-q="yest">昨</button>
+            <button data-q="7">近 7 天</button><button data-q="30">近 30 天</button><button data-q="365">近 1 年</button>
+          </div>
+          <button class="mini-btn" id="ffSearch">搜索</button>
+          <button class="mini-btn" id="ffExport">导出</button>
+        </div>
+        <div class="statline" id="usdtStat"></div>
+        <div class="table-wrap">
+          <table class="adm">
+            <thead>
+              <tr><th>时间</th><th>会员</th><th>业务类型</th><th>收入 / 支出</th><th>金额</th><th>变动前</th><th>变动后</th><th>来源订单号</th></tr>
+            </thead>
+            <tbody id="usdtBody"></tbody>
+          </table>
+        </div>
+        <p class="note chain">流水由「订单台账」+ 链上事件还原（NodePurchased / Deposited / RewardPaid / SupplierCommission）。“变动前/变动后”合约未落快照，标注为链上未记录，避免伪造数字。</p>
+      </div>
+
+      <div class="panel hide" id="p-balances">
+        <div class="filterbar">
+          <input class="adm-input sm" id="bfId" placeholder="会员 ID" />
+          <label>节点等级
+            <select class="adm-select" id="bfTier">
+              <option value="">全部</option>
+              <option value="1">普通</option><option value="2">进阶</option><option value="3">高级</option>
+              <option value="4">全球</option><option value="5">超级</option><option value="0">无节点</option>
+            </select>
+          </label>
+          <input class="adm-input sm" id="bfMin" placeholder="余额 ≥ USDT" />
+          <button class="mini-btn" id="bfSearch">搜索</button>
+          <button class="mini-btn" id="bfExport">导出</button>
+        </div>
+        <div class="statline" id="balStat"></div>
+        <div class="table-wrap">
+          <table class="adm">
+            <thead>
+              <tr><th>会员 ID</th><th>钱包地址</th><th>节点等级</th><th>USDT 余额</th><th>QNTB 余额</th><th>参与奖（累计）</th></tr>
+            </thead>
+            <tbody id="balBody"></tbody>
+          </table>
+        </div>
+        <p class="note chain">余额直接读 <code>USDT.balanceOf</code> 与 <code>QNTBToken.balanceOf</code>，逐笔累加需要索引器，页面只做实时快照。</p>
+      </div>
+
+      <div class="panel hide" id="p-qntb">
+        <div class="kpi-grid" id="qntbKpi"></div>
+        <div class="chart-box">
+          <div class="chart-row"><span>总发行量</span><i id="qbSupplyBar"></i><b id="qbSupply"></b></div>
+          <div class="chart-row"><span>已销毁</span><i id="qbBurnBar"></i><b id="qbBurn"></b></div>
+          <div class="chart-row"><span>销毁下限</span><i id="qbFloorBar"></i><b id="qbFloor"></b></div>
+          <div class="chart-row"><span>挖矿储备剩余</span><i id="qbReserveBar"></i><b id="qbReserve"></b></div>
+        </div>
+        <p class="note chain">销毁、储备、总量读 <code>QNTBToken</code>；销毁比例到 30 亿枚自动封顶，卖税届时全归营销钱包。</p>
+      </div>
+    </section>
+
+    <!-- ================= 05 系统 ================= -->
+    <section class="view" id="v-system">
+      <div class="subtabs" data-sub="system">
+        <button class="subtab active" data-panel="perm">权限管理</button>
+        <button class="subtab" data-panel="decor">装修</button>
+      </div>
+
+      <div class="panel" id="p-perm">
+        <div class="toolbar">
+          <button class="mini-btn solid" id="btnAddRole">添加角色</button>
+          <button class="mini-btn" id="btnAddOp">添加操作员</button>
+          <span class="spacer"></span>
+          <button class="mini-btn" data-log="op">操作日志</button>
+          <button class="mini-btn" data-log="login">登录日志</button>
+          <button class="mini-btn" data-log="member">会员登录日志</button>
+        </div>
+        <div class="table-wrap">
+          <table class="adm">
+            <thead><tr><th>角色 / 账号</th><th>地址</th><th>权限范围</th><th>来源</th><th>状态</th></tr></thead>
+            <tbody id="permBody"></tbody>
+          </table>
+        </div>
+        <p class="note chain">合约侧只有 <code>owner</code> 一个权限主体（链上真实、可验证）；角色与操作员是本地台账，用于值班分工，不具备链上签名权。owner 建议后续交给 3/5 多签。</p>
+      </div>
+
+      <div class="panel hide" id="p-decor">
+        <div class="form-grid">
+          <div><label>轮播图 1</label><input id="dc1" placeholder="https://…" /></div>
+          <div><label>轮播图 2</label><input id="dc2" placeholder="https://…" /></div>
+          <div><label>轮播图 3</label><input id="dc3" placeholder="https://…" /></div>
+          <div><label>站点图标</label><input id="dcIcon" placeholder="https://…" /></div>
+          <div class="full" style="grid-column:span 2"><label>广告语</label><textarea id="dcSlogan" placeholder="例如：消费即挖矿，链上即结算"></textarea></div>
+        </div>
+        <div class="toolbar" style="margin-top:16px">
+          <button class="mini-btn solid" id="btnSaveDecor">保存装修</button>
+          <button class="mini-btn" id="btnPreviewDecor">预览</button>
+          <span class="spacer"></span>
+          <span class="note" style="margin:0">装修存本机 localStorage，仅影响本机预览；正式上线建议接入 CDN + 后台接口。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 06 统计 ================= -->
+    <section class="view" id="v-stats">
+      <div class="kpi-grid" id="statKpi"></div>
+      <div class="grid-2">
+        <div class="chart-box">
+          <div class="panel-head"><h3>节点席位去化</h3><span>NODE TIERS</span></div>
+          <div id="statTiers"></div>
+        </div>
+        <div class="chart-box">
+          <div class="panel-head"><h3>商品业态</h3><span>CATALOG</span></div>
+          <div id="statGoods"></div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <div class="panel-head"><h3>资金池分布</h3><span>TREASURY</span></div>
+        <div id="statPools"></div>
+      </div>
+      <p class="note chain">统计全部由链上状态与事件聚合：会员数、订单数、GMV、节点去化、销毁量、池子余额；不含任何本地模拟值。</p>
+    </section>
+
+    <!-- ================= 07 供应商 ================= -->
+    <section class="view" id="v-supplier">
+      <div class="subtabs" data-sub="supplier">
+        <button class="subtab active" data-panel="sup">供应商管理</button>
+        <button class="subtab" data-panel="supgoods">供应商商品</button>
+        <button class="subtab" data-panel="fee">提成明细</button>
+      </div>
+
+      <div class="panel" id="p-sup">
+        <div class="filterbar">
+          <input class="adm-input sm" id="sfMember" placeholder="会员 ID" />
+          <input class="adm-input sm" id="sfSup" placeholder="供货商 ID" />
+          <input class="adm-input md" id="sfAddr" placeholder="钱包地址" />
+          <label>入驻状态
+            <select class="adm-select" id="sfState"><option value="">全部</option><option value="on">已入驻</option><option value="off">未入驻</option></select>
+          </label>
+          <button class="mini-btn" id="sfSearch">搜索</button>
+          <span class="spacer"></span>
+          <button class="mini-btn" id="sfAdd">添加新供应商</button>
+          <button class="mini-btn" id="sfFee">提成比例设置</button>
+        </div>
+        <div class="statline" id="supStat"></div>
+        <div class="table-wrap">
+          <table class="adm">
+            <thead><tr><th>ID</th><th>供应商</th><th>钱包地址</th><th>节点等级</th><th>入驻时间</th><th>入驻状态</th><th>累计提成</th></tr></thead>
+            <tbody id="supBody"></tbody>
+          </table>
+        </div>
+        <p class="note chain">文档备注「只有超级节点才能发布商品」已写进合约：<code>publishProduct</code> 校验 <code>selfTier == 5</code>。供应商台账由商品表反查，入驻时间取首次上链时间。</p>
+      </div>
+
+      <div class="panel hide" id="p-supgoods">
+        <div class="filterbar">
+          <label>商品状态
+            <select class="adm-select" id="sgState"><option value="">全部</option><option value="pending">待审核</option><option value="on">已上架</option><option value="off">已下架</option></select>
+          </label>
+          <label>一级分类<select class="adm-select" id="sgCat"><option value="">全部</option></select></label>
+          <input class="adm-input md" id="sgKw" placeholder="商品 ID 或关键字" />
+          <label>供应商<select class="adm-select" id="sgSup"><option value="">全部</option></select></label>
+          <label>价格区间<input class="adm-input sm" id="sgMin" placeholder="最低" /></label>
+          <label>—<input class="adm-input sm" id="sgMax" placeholder="最高" /></label>
+          <button class="mini-btn" id="sgSearch">搜索</button>
+          <button class="mini-btn" id="sgExport">导出</button>
+          <span class="spacer"></span>
+          <button class="mini-btn" id="sgUp">批量上架</button>
+          <button class="mini-btn" id="sgDown">批量下架</button>
+        </div>
+        <div class="table-wrap">
+          <table class="adm">
+            <thead><tr><th style="width:38px"><input type="checkbox" id="sgAll" /></th><th>ID</th><th>排序</th><th>商品</th><th>价格</th><th>库存</th><th>销量</th><th>供应商</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="sgBody"></tbody>
+          </table>
+        </div>
+        <p class="note chain">供应商商品由合约 <code>approved</code> 字段驱动：未审核一律不可上架，审核通过后 owner 才可批量上架。</p>
+      </div>
+
+      <div class="panel hide" id="p-fee">
+        <div class="filterbar">
+          <input class="adm-input sm" id="efId" placeholder="提成 ID" />
+          <input class="adm-input sm" id="efMember" placeholder="会员钱包" />
+          <input class="adm-input md" id="efAddr" placeholder="供应商钱包" />
+          <input class="adm-input sm" id="efOrder" placeholder="订单编号" />
+          <button class="mini-btn" id="efSearch">搜索</button>
+        </div>
+        <div class="statline" id="feeStat"></div>
+        <div class="table-wrap">
+          <table class="adm">
+            <thead><tr><th>ID</th><th>时间</th><th>供应商</th><th>订单编号</th><th>订单金额</th><th>提成金额</th><th>提现状态</th></tr></thead>
+            <tbody id="feeBody"></tbody>
+          </table>
+        </div>
+        <p class="note chain" id="feeNote"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast-wrap" id="admToast"></div>
+<div class="modal" id="admModal"><div class="modal-card"><h4 id="admModalTitle">提示</h4><p id="admModalText"></p><div class="modal-actions" id="admModalActions"></div></div></div>
+
+<script src="vendor/ethers.umd.min.js"></script>
+<script src="js/abi.js"></script>
+<script src="js/addresses.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
